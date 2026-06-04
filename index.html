@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d3b35" />
+  <title>KARLA Billing — 36 Jubilee Hills</title>
+  <meta name="app-version" content="v2.9.14-wide-layout" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-circle">VK</div>
+      <h1>KARLA Billing</h1>
+      <p>36 Jubilee Hills · Cloud synced tracker</p>
+      <div class="app-version-pill">v2.9.14-wide-layout</div>
+      <form id="loginForm" autocomplete="off">
+        <label>User ID
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Enter user ID" />
+        </label>
+        <label>Password
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password" />
+        </label>
+        <button class="primary wide" type="submit"><i class="ti ti-login"></i> Login</button>
+      </form>
+      <div id="loginStatus" class="login-status muted">Login to open the tracker and sync with cloud.</div>
+    </div>
+  </div>
+
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="brand-circle">VK</div>
+      <h1>KARLA Billing</h1>
+      <p>Enter your 4-digit PIN</p>
+      <div id="pinDots" class="pin-dots" aria-label="PIN entry dots"><span></span><span></span><span></span><span></span></div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN" />
+      <div class="pin-pad" aria-label="PIN keypad">
+        <button type="button" data-pin-key="1">1</button><button type="button" data-pin-key="2">2</button><button type="button" data-pin-key="3">3</button>
+        <button type="button" data-pin-key="4">4</button><button type="button" data-pin-key="5">5</button><button type="button" data-pin-key="6">6</button>
+        <button type="button" data-pin-key="7">7</button><button type="button" data-pin-key="8">8</button><button type="button" data-pin-key="9">9</button>
+        <button type="button" data-pin-clear="1">Clear</button><button type="button" data-pin-key="0">0</button><button type="button" data-pin-back="1">⌫</button>
+      </div>
+      <button class="primary wide" id="unlockBtn">Unlock</button>
+      <button class="lock-forgot" id="recoverBtn" type="button">Forgot PIN?</button>
+      <div id="recoverBox" class="recover-box hidden">
+        <label>Backup email
+          <input id="recoverEmailInput" type="email" placeholder="Enter saved backup email" autocomplete="email" />
+        </label>
+        <button class="secondary wide" id="revealPinBtn" type="button">Reveal PIN</button>
+        <p id="recoverHint" class="muted hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-circle">VK</div>
+        <div>
+          <h1>Dr. Vinya Konijeti</h1>
+          <p>KARLA Mind & Neuromodulation · 36 Jubilee Hills <span class="inline-version">v2.9.14-wide-layout</span></p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="lockNowBtn" title="Lock"><i class="ti ti-lock"></i><span class="hdr-label"> Lock</span></button>
+        <button id="ratesTopBtn" title="Default rates"><i class="ti ti-adjustments"></i><span class="hdr-label"> Rates</span></button>
+        <button id="cutsTopBtn" title="Default cut percentages"><i class="ti ti-percentage"></i><span class="hdr-label"> Cuts %</span></button>
+        <button id="backupBtn" title="Backup JSON"><i class="ti ti-device-floppy"></i><span class="hdr-label"> Backup</span></button>
+        <button id="restoreBtn" title="Restore JSON"><i class="ti ti-file-import"></i><span class="hdr-label"> Restore</span></button>
+        <button id="exportReportBtn" title="Export monthly employer report"><i class="ti ti-report-analytics"></i><span class="hdr-label"> Export</span></button>
+        <span id="streakBadge" class="streak-badge hidden"></span>
+        <span id="cloudSyncChip" class="cloud-sync-chip" data-tone="muted">Cloud: off</span>
+        <button id="logoutBtn" title="Logout" class="logout-btn hidden"><i class="ti ti-logout"></i><span class="hdr-label"> Logout</span></button>
+        <button id="clearDemoBtn" class="danger clear-header" title="Clear all data"><i class="ti ti-trash-x"></i></button>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main tabs">
+      <button class="tab active" data-page="dashboard"><i class="ti ti-layout-dashboard"></i><span>Overview</span></button>
+      <button class="tab" data-page="log"><i class="ti ti-plus"></i><span>Log</span></button>
+      <button class="tab" data-page="rtms"><i class="ti ti-brain"></i><span>rTMS</span></button>
+      <button class="tab" data-page="history"><i class="ti ti-history"></i><span>History</span></button>
+      <button class="tab" data-page="recycle"><i class="ti ti-recycle"></i><span>Bin</span></button>
+      <button class="tab" data-page="ledger"><i class="ti ti-address-book"></i><span>Ledger</span></button>
+      <button class="tab" data-page="settings"><i class="ti ti-settings"></i><span>Settings</span></button>
+    </nav>
+
+    <main>
+      <section id="page-dashboard" class="page active dashboard-rich">
+        <div id="prTracker" class="pr-banner hidden"></div>
+        <div class="target-card">
+          <div>
+            <label>My Cut Target (This Month)</label>
+            <div class="target-input"><span>₹</span><input id="monthlyTarget" type="number" min="0" placeholder="Set target" /></div>
+          </div>
+          <div id="targetProgress" class="target-progress"></div>
+        </div>
+        <div id="dailyThermometer" class="card dash-widget"></div>
+        <div id="metricGrid" class="metric-grid"></div>
+        <div class="card rtms-awaiting-card">
+          <h2><i class="ti ti-brain"></i> rTMS — awaiting full collection</h2>
+          <div id="rtmsAwaitingCollection"></div>
+        </div>
+        <div class="card two-col">
+          <div>
+            <h2><i class="ti ti-arrow-up-right"></i> Projected Revenue Pipeline</h2>
+            <div id="pipelineBox"></div>
+          </div>
+          <div>
+            <h2><i class="ti ti-brain"></i> rTMS Summary</h2>
+            <div id="rtmsSummaryMini"></div>
+          </div>
+        </div>
+        <div class="card two-col">
+          <div>
+            <h2><i class="ti ti-chart-bar"></i> Month Breakdown</h2>
+            <div id="monthBreakdown"></div>
+          </div>
+          <div>
+            <h2><i class="ti ti-checklist"></i> End-of-Day Checklist</h2>
+            <div id="eodChecklist"></div>
+          </div>
+        </div>
+        <div class="card two-col">
+          <div>
+            <h2><i class="ti ti-heart-handshake"></i> Referral Sources</h2>
+            <div id="referralChart"></div>
+          </div>
+          <div>
+            <h2><i class="ti ti-stethoscope"></i> Data Health Audit</h2>
+            <div id="dataAudit"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="dash-head-row">
+            <h2><i class="ti ti-calendar-stats"></i> Calendar Heatmap</h2>
+            <div class="heatmap-controls">
+              <select id="heatmapMetric"><option value="sessions">Sessions</option><option value="billed">Billed</option><option value="cut">Cut</option></select>
+              <select id="heatmapView"><option value="year">Year view</option><option value="month">Single month</option></select>
+              <select id="heatmapYear"></select>
+              <select id="heatmapMonth"></select>
+            </div>
+          </div>
+          <div id="calendarHeatmap" class="calendar-heatmap"></div>
+          <div class="heatmap-legend" aria-label="Heatmap legend">
+            <span>Less</span>
+            <div class="heat-swatch l0" title="Zero"></div>
+            <div class="heat-swatch l1"></div>
+            <div class="heat-swatch l2"></div>
+            <div class="heat-swatch l3"></div>
+            <div class="heat-swatch l4"></div>
+            <span>More</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-log" class="page">
+        <div class="chooser four">
+          <button id="chooseCounseling" class="choice active" data-log="counseling"><i class="ti ti-users"></i><span>Counseling</span></button>
+          <button id="chooseConsultation" class="choice" data-log="consultation"><i class="ti ti-stethoscope"></i><span>Consultation</span></button>
+          <button id="chooseRtms" class="choice" data-log="rtms"><i class="ti ti-brain"></i><span>rTMS</span></button>
+          <button id="chooseMisc" class="choice" data-log="misc"><i class="ti ti-notes"></i><span>Miscellaneous</span></button>
+        </div>
+
+        <form id="counselingForm" class="card form-card log-form active-log">
+          <h2><i class="ti ti-users"></i> Log Counseling</h2>
+          <div class="form-grid one-row-first">
+            <label> Session Type
+              <select name="subtype" required>
+                <option value="individual_own">Individual — Own Patient</option>
+                <option value="individual_clinic">Individual — Clinic Patient</option>
+                <option value="couples_own">Couples — Own Patient</option>
+                <option value="couples_clinic">Couples — Clinic Patient</option>
+                <option value="family_own">Family — Own Patient</option>
+                <option value="family_clinic">Family — Clinic Patient</option>
+              </select>
+            </label>
+          </div>
+          <div class="participant-section patient-details-section">
+            <div class="participant-header">
+              <h3><i class="ti ti-address-book"></i> Patient Details</h3>
+              <button class="secondary small" type="button" id="addCounselParticipant">+ Add Another Participant</button>
+            </div>
+            <div id="counselParticipants"></div>
+          </div>
+          <div class="form-grid">
+            <label> Date <input name="date" type="date" required /></label>
+            <label> Referral Source
+              <select name="referralSource" class="referral-select"></select>
+            </label>
+            <label class="hidden referral-other-wrap"><span class="referral-detail-label">Referral Details</span> <input name="referralOther" placeholder="Physician name / specify referral source" /></label>
+            <label> Billed ₹ <input name="amount" type="number" min="0" step="1" required /></label>
+            <label> Cut % <input name="cutPercent" type="number" min="0" max="100" step="0.01" required /></label>
+            <label> My Payout ₹ <input name="payout" type="number" min="0" step="1" required /></label>
+          </div>
+          <label>Notes <textarea name="notes" placeholder="Optional"></textarea></label>
+          <div id="counselPreview" class="preview"></div>
+          <button class="primary" type="submit"><i class="ti ti-check"></i> Save Counseling Session</button>
+        </form>
+
+        <form id="consultationForm" class="card form-card log-form hidden">
+          <h2><i class="ti ti-stethoscope"></i> Log Consultation</h2>
+          <div class="form-grid">
+            <label> Patient ID <input name="patientId" required placeholder="e.g. OP123" /></label>
+            <label> Patient Name <input name="patientName" required placeholder="Patient name" /></label>
+            <label> Phone <input name="phone" placeholder="Optional" /></label>
+            <label> Email <input name="email" type="email" placeholder="Optional" /></label>
+            <label> Age <input name="age" type="number" min="0" max="120" step="1" placeholder="Optional" /></label>
+            <label> Gender at Birth
+              <select name="genderAtBirth">
+                <option value="">Optional</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Intersex">Intersex</option>
+                <option value="Other/Unknown">Other / Unknown</option>
+              </select>
+            </label>
+            <label> Date <input name="date" type="date" required /></label>
+            <label> Referral Source
+              <select name="referralSource" class="referral-select"></select>
+            </label>
+            <label class="hidden referral-other-wrap"><span class="referral-detail-label">Referral Details</span> <input name="referralOther" placeholder="Physician name / specify referral source" /></label>
+            <label> Billed ₹ <input name="amount" type="number" min="0" step="1" required /></label>
+            <label> Cut % <input name="cutPercent" type="number" min="0" max="100" step="0.01" required /></label>
+            <label> My Payout ₹ <input name="payout" type="number" min="0" step="1" placeholder="Auto" required /></label>
+          </div>
+          <label>Notes <textarea name="notes" placeholder="Optional"></textarea></label>
+          <div id="consultPreview" class="preview"></div>
+          <button class="primary" type="submit">Save Consultation</button>
+        </form>
+
+        <form id="miscForm" class="card form-card log-form hidden">
+          <h2><i class="ti ti-notes"></i> Log Miscellaneous</h2>
+          <div class="form-grid">
+            <label> Session Type
+              <select name="category" required>
+                <option value="first_visit">1st Visit</option>
+                <option value="online_session">Online Session</option>
+                <option value="intern_training">Intern Training</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label id="miscOtherWrap" class="hidden">Specify Other <input name="otherText" placeholder="Describe category" /></label>
+            <label> Patient / Person ID <input name="patientId" placeholder="Optional" /></label>
+            <label> Name <input name="patientName" placeholder="Optional" /></label>
+            <label> Phone <input name="phone" placeholder="Optional" /></label>
+            <label> Email <input name="email" type="email" placeholder="Optional" /></label>
+            <label> Age <input name="age" type="number" min="0" max="120" step="1" placeholder="Optional" /></label>
+            <label> Gender at Birth
+              <select name="genderAtBirth">
+                <option value="">Optional</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Intersex">Intersex</option>
+                <option value="Other/Unknown">Other / Unknown</option>
+              </select>
+            </label>
+            <label> Date <input name="date" type="date" required /></label>
+            <label> Referral Source
+              <select name="referralSource" class="referral-select"></select>
+            </label>
+            <label class="hidden referral-other-wrap"><span class="referral-detail-label">Referral Details</span> <input name="referralOther" placeholder="Physician name / specify referral source" /></label>
+            <label> Billed ₹ <input name="amount" type="number" min="0" step="1" required /></label>
+            <label> Cut % <input name="cutPercent" type="number" min="0" max="100" step="0.01" required /></label>
+            <label> My Payout ₹ <input name="payout" type="number" min="0" step="1" placeholder="Auto" required /></label>
+          </div>
+          <label>Notes <textarea name="notes" placeholder="Optional"></textarea></label>
+          <div id="miscPreview" class="preview"></div>
+          <button class="primary" type="submit">Save Miscellaneous Entry</button>
+        </form>
+
+        <form id="rtmsForm" class="card form-card log-form hidden">
+          <h2><i class="ti ti-brain"></i> Log rTMS</h2>
+          <div class="rtms-log-options" aria-label="Choose rTMS entry type">
+            <button class="rtms-flow-card" type="button" id="rtmsLogNewPatient">
+              <i class="ti ti-user-plus"></i>
+              <span>New Patient</span>
+              <em>Create a fresh rTMS course</em>
+            </button>
+            <button class="rtms-flow-card" type="button" id="rtmsLogExistingPatient">
+              <i class="ti ti-users"></i>
+              <span>Existing Patient</span>
+              <em>Log payment or sessions</em>
+            </button>
+          </div>
+          <div id="rtmsExistingEntry" class="hidden">
+            <div class="form-grid">
+              <label> rTMS Patient
+                <select name="rtmsPatient"></select>
+              </label>
+              <label> Date <input name="date" type="date" required /></label>
+              <label> Amount Paid Today ₹ <input name="amount" type="number" min="0" step="1" placeholder="Can be blank" /></label>
+            </div>
+            <div class="participant-section">
+              <div class="participant-header"><h3><i class="ti ti-calendar-check"></i> Session Grid</h3><span class="muted">Green = already done. Tap white boxes to select sessions done today.</span></div>
+              <div id="rtmsSessionGrid" class="session-grid"></div>
+              <div id="rtmsSessionDetails" class="session-params-panel hidden"></div>
+            </div>
+            <label>Notes <textarea name="notes" placeholder="Optional"></textarea></label>
+            <div id="rtmsPreview" class="preview"></div>
+            <div class="button-row">
+              <button class="primary" type="submit"><i class="ti ti-check"></i> Save rTMS Entry</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="page-rtms" class="page">
+        <div class="toolbar">
+          <input id="rtmsSearch" placeholder="Search by patient ID or name" />
+          <select id="rtmsStatusFilter">
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="paid">Paid</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+        <p id="rtmsCount" class="muted"></p>
+        <div id="rtmsList"></div>
+      </section>
+
+      <section id="page-history" class="page">
+        <div class="toolbar">
+          <select id="historyMonth"></select>
+          <select id="historyType">
+            <option value="all">All</option>
+            <option value="counseling">Counseling</option>
+            <option value="consultation">Consultation</option>
+            <option value="rtms">rTMS</option>
+            <option value="misc">Miscellaneous</option>
+          </select>
+          <input id="historySearch" placeholder="Search patient ID/name" />
+        </div>
+        <div id="historyCharts" class="card"></div>
+        <div id="historyList"></div>
+      </section>
+
+
+
+
+
+      <section id="page-recycle" class="page">
+        <div class="card recycle-intro">
+          <h2><i class="ti ti-recycle"></i> Recycle Bin</h2>
+          <p class="muted">Deleted entries are kept here so accidental deletions can be restored later. Use Empty Bin only after you are sure.</p>
+          <div class="button-row wrap">
+            <button class="secondary" type="button" onclick="renderRecycleBin()"><i class="ti ti-refresh"></i> Refresh</button>
+            <button class="danger" type="button" onclick="emptyRecycleBin()"><i class="ti ti-trash"></i> Empty Bin</button>
+          </div>
+        </div>
+        <div id="recycleBinList"></div>
+      </section>
+
+      <section id="page-ledger" class="page">
+        <div class="toolbar ledger-toolbar">
+          <input id="ledgerSearch" placeholder="Search patient ID, name or phone" />
+          <select id="ledgerSort">
+            <option value="recent">Sort: Last visit</option>
+            <option value="billed">Sort: Total billed</option>
+            <option value="cut">Sort: Total cut</option>
+            <option value="name">Sort: Name</option>
+          </select>
+        </div>
+        <div id="ledgerSummary" class="metric-grid ledger-summary"></div>
+        <div id="ledgerList"></div>
+      </section>
+
+      <section id="page-settings" class="page">
+        <div class="settings-hero card">
+          <div>
+            <h2>Settings</h2>
+            <p class="muted">Customize how the tracker looks and behaves. Changes are saved on this device.</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="card appearance-card">
+            <h2>Appearance</h2>
+            <p class="muted" style="margin-bottom:12px">Change the colour palette without affecting saved billing data.</p>
+            <label>Colour Palette
+              <select id="themePalette">
+                <option value="karla">KARLA Teal</option>
+                <option value="calm">Calm Blue</option>
+                <option value="rose">Rose & Teal</option>
+                <option value="plum">Premium Plum</option>
+                <option value="mono">Clean Slate</option>
+              </select>
+            </label>
+            <div id="palettePreview" class="palette-preview"></div>
+            <button class="primary" id="saveAppearanceBtn">Save Appearance</button>
+          </div>
+          <div class="card">
+            <h2>Default Rates</h2>
+            <div id="ratesEditor"></div>
+            <button class="primary" id="saveRatesBtn">Save Rates</button>
+          </div>
+          <div class="card">
+            <h2>Cut Percentages</h2>
+            <p class="muted" style="margin-bottom:12px">rTMS payout rules are fixed as requested and are shown below, so they are not edited here.</p>
+            <div id="cutsEditor"></div>
+            <button class="primary" id="saveCutsBtn">Save Cut %</button>
+          </div>
+
+          <div class="card cloud-sync-card">
+            <h2><i class="ti ti-cloud-upload"></i> Cloud Sync</h2>
+            <div class="settings-version-line"><i class="ti ti-info-circle"></i> App version: <b>v2.9.14-wide-layout</b></div>
+            <p class="muted" style="margin-bottom:10px">Cloud connection is managed by login. After login, this app restores/backups to the linked Google Sheet.</p><div class="cloud-managed"><i class="ti ti-shield-lock"></i> Apps Script URL and sync token are managed automatically after login.</div>
+            <label>Apps Script Web App URL
+              <input id="cloudScriptUrl" placeholder="Paste /exec URL here" />
+            </label>
+            <label>Sync Key
+              <input id="cloudSyncKey" placeholder="Same key as Code.gs" autocomplete="off" />
+            </label>
+            <label>Device Name
+              <input id="cloudDeviceName" placeholder="Optional, e.g. Sandeep laptop" />
+            </label>
+            <label class="check-line"><input id="cloudAutoSync" type="checkbox" /> Auto-sync after every save/edit/delete</label>
+            <div id="cloudSyncStatus" class="cloud-status muted">Not connected</div>
+            <div class="sync-tip"><i class="ti ti-info-circle"></i> The top header chip shows the latest cloud sync time. Google Sheet → Sync_Log also records every backup.</div>
+            <div id="cloudLastSync" class="muted small-note">Last cloud save: <b>Never</b><br>Last cloud load: <b>Never</b></div>
+            <div class="button-row wrap">
+              <button class="secondary" id="saveCloudSyncBtn" type="button"><i class="ti ti-check"></i> Save Settings</button>
+              <button class="primary" id="cloudSyncNowBtn" type="button"><i class="ti ti-cloud-upload"></i> Backup to Cloud Now</button>
+              <button class="secondary" id="cloudPingBtn" type="button"><i class="ti ti-plug-connected"></i> Test</button>
+              <button class="primary" id="cloudLoadBtn" type="button"><i class="ti ti-cloud-download"></i> Restore this device from Cloud</button>
+              <button class="secondary" id="cloudCopySetupBtn" type="button"><i class="ti ti-link"></i> Copy App Link</button>
+              <button class="secondary" id="cloudBackupBtn" type="button"><i class="ti ti-device-floppy"></i> Local Backup</button>
+            </div>
+            <div class="note-box compact-note">Before using <b>Restore this device from Cloud</b>, click <b>Local Backup</b>. Restoring replaces this device's local app data with the latest cloud backup. Use <b>Copy App Link</b> on a configured device, then login on the second device and click <b>Restore this device from Cloud</b>. Auto-sync is blocked on a blank new device until you restore or manually back up to cloud.</div>
+          </div>
+
+          <div class="card">
+            <h2>Privacy Lock</h2>
+            <label>New / Change PIN <input id="newPin" maxlength="4" inputmode="numeric" placeholder="4 digits" /></label>
+            <label>Recovery Email <input id="recoveryEmail" type="email" placeholder="optional" /></label>
+            <label>Auto-lock
+              <select id="autoLockMinutes">
+                <option value="0">Never</option>
+                <option value="1">1 minute</option>
+                <option value="5">5 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+              </select>
+            </label>
+            <button class="primary" id="savePrivacyBtn">Save Privacy Settings</button>
+          </div>
+          <div class="card">
+            <h2>Message Templates</h2>
+            <p class="muted" style="margin-bottom:12px">Each message is automatically personalised as <b>Dear [Name],</b> and clinic details are appended.</p>
+            <div id="messageTemplatesEditor" class="templates-editor"></div>
+            <button class="primary" id="saveTemplatesBtn">Save Templates</button>
+          </div>
+          <div class="card achievements-card">
+            <h2>Achievements</h2>
+            <p class="muted">Milestone badges unlock automatically as data grows.</p>
+            <div id="achievementGrid" class="achievement-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <div><strong>Dr. Vinya Konijeti</strong> · KARLA Mind &amp; Neuromodulation · 36 Jubilee Hills</div>
+      <small>Billing tracker for clinic payout records · App version v2.9.14-wide-layout</small>
+    </footer>
+  </div>
+
+  <dialog id="rtmsDialog">
+    <form id="rtmsPatientForm" method="dialog" class="dialog-card">
+      <h2 id="rtmsDialogTitle">New rTMS Patient</h2>
+      <input name="id" type="hidden" />
+      <div class="form-grid">
+        <label>Start Date <input name="startDate" type="date" required /></label>
+        <label>Patient ID <input name="patientId" required /></label>
+        <label>Patient Name <input name="patientName" required /></label>
+        <label>Phone <input name="phone" placeholder="10-digit Indian mobile" /></label>
+        <label>Email <input name="email" type="email" placeholder="Optional" /></label>
+        <label>Age <input name="age" type="number" min="0" max="120" step="1" placeholder="Optional" /></label>
+        <label>Gender at Birth
+          <select name="genderAtBirth">
+            <option value="">Optional</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Intersex">Intersex</option>
+            <option value="Other/Unknown">Other / Unknown</option>
+          </select>
+        </label>
+        <label>Referral Source
+          <select name="referralSource" class="referral-select"></select>
+        </label>
+        <label class="hidden referral-other-wrap"><span class="referral-detail-label">Referral Details</span> <input name="referralOther" placeholder="Physician name / specify referral source" /></label>
+        <label>Patient Source
+          <select name="source" required>
+            <option value="own">Own Patient</option>
+            <option value="clinic_jubilee">Clinic Jubilee Hills</option>
+            <option value="clinic_kukatpally">Clinic Kukatpally</option>
+          </select>
+        </label>
+        <label>Diagnosis <input name="diagnosis" placeholder="e.g. MDD / OCD / Anxiety" /></label>
+        <label>Chief Complaints <input name="chiefComplaints" placeholder="Brief presenting complaints" /></label>
+        <label>Co-working Doctor <input name="coWorkingDoctor" placeholder="Optional" /></label>
+        <label>Anatomical Target Site
+          <select name="targetSite">
+            <option value="">Select target</option>
+            <option>Left DLPFC</option>
+            <option>Right DLPFC</option>
+            <option>Bilateral paired sequential</option>
+            <option>SMA</option>
+            <option>OFC</option>
+          </select>
+        </label>
+        <label>Sessions per week <input name="suggestedFrequency" placeholder="e.g. 3 sessions/week or 5 sessions/week" /><small class="field-hint">Suggested frequency means number of rTMS sessions per week.</small></label>
+        <label>Baseline RMT % <input name="baselineRmt" type="number" min="0" max="100" step="0.1" placeholder="e.g. 55" /></label>
+        <label>Target Intensity % <input name="targetIntensity" placeholder="Enter target intensity, e.g. 66" /><small class="field-hint">Editable. The app suggests 120% of baseline RMT only when this field is empty.</small></label>
+        <label>Protocol Preset
+          <select name="protocolPreset">
+            <option value="">Custom</option>
+            <option>Standard MDD Left DLPFC</option>
+            <option>Anxiety Right DLPFC</option>
+            <option>Bilateral Sequential</option>
+            <option>OCD / SMA Protocol</option>
+            <option>Theta Burst Protocol</option>
+          </select>
+        </label>
+        <label>Course Fee ₹ <input name="courseFee" type="number" min="0" required /></label>
+        <label>Sessions Allotted <input name="plannedSessions" type="number" min="1" max="12" value="6" required /><small class="field-hint">Allowed number of sessions. Default is 6, but you can increase up to 12 when clinically required.</small></label>
+        <label>Total Payout ₹ <input name="totalPayout" type="number" min="0" step="1" required /><small class="field-hint">Auto-calculated from patient type × sessions, but can be manually changed.</small></label>
+      </div>
+      <div id="rtmsRulePreview" class="preview show"></div>
+      <label>Notes <textarea name="notes"></textarea></label>
+      <div class="button-row">
+        <button type="button" class="secondary" id="cancelRtmsPatient">Cancel</button>
+        <button type="submit" class="primary">Save Patient</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ratesDialog">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>Default Rates</h2>
+          <p class="muted">These values auto-fill the billed amount when a form opens.</p>
+        </div>
+        <button type="button" class="secondary small" id="closeRatesDialog">Close</button>
+      </div>
+      <div id="ratesModalEditor"></div>
+      <div class="button-row">
+        <button type="button" class="primary" id="saveModalRatesBtn">Save Rates</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="cutsDialog">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>Default Cut %</h2>
+          <p class="muted">These values auto-fill the Cut % field when a form opens.</p>
+        </div>
+        <button type="button" class="secondary small" id="closeCutsDialog">Close</button>
+      </div>
+      <div id="cutsModalEditor"></div>
+      <div class="button-row">
+        <button type="button" class="primary" id="saveModalCutsBtn">Save Cut %</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="editDialog">
+    <form id="editForm" method="dialog" class="dialog-card"></form>
+  </dialog>
+
+
+  <dialog id="rtmsInstallmentDialog">
+    <form id="rtmsInstallmentForm" method="dialog" class="dialog-card">
+      <h2>Edit rTMS Installment / Sessions</h2>
+      <input name="patientId" type="hidden" />
+      <input name="installmentId" type="hidden" />
+      <div class="form-grid">
+        <label>Date <input name="date" type="date" required /></label>
+        <label>Amount Paid ₹ <input name="amount" type="number" min="0" step="1" /></label>
+      </div>
+      <div class="participant-section">
+        <div class="participant-header"><h3>Session Grid</h3><span class="muted">Green = already done by other entries. Tap white boxes to select for this entry.</span></div>
+        <div id="rtmsEditSessionGrid" class="session-grid"></div>
+        <div id="rtmsEditSessionDetails" class="session-params-panel hidden"></div>
+      </div>
+      <label>Notes <textarea name="notes"></textarea></label>
+      <div class="button-row">
+        <button type="button" class="secondary" id="cancelRtmsInstallment">Cancel</button>
+        <button type="submit" class="primary">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rtmsMigrationDialog">
+    <form id="rtmsMigrationForm" method="dialog" class="dialog-card">
+      <h2>Move rTMS Location</h2>
+      <input name="patientId" type="hidden" />
+      <p id="rtmsMigrationSummary" class="muted" style="margin-bottom:12px"></p>
+      <div class="form-grid">
+        <label>Migration Date <input name="date" type="date" required /></label>
+        <label>New Location
+          <select name="newSource" required>
+            <option value="clinic_jubilee">Clinic Jubilee Hills</option>
+            <option value="clinic_kukatpally">Clinic Kukatpally</option>
+          </select>
+        </label>
+      </div>
+      <label>Note <textarea name="note" placeholder="Optional migration note"></textarea></label>
+      <div class="preview show" id="rtmsMigrationPreview"></div>
+      <div class="button-row">
+        <button type="button" class="secondary" id="cancelRtmsMigration">Cancel</button>
+        <button type="submit" class="primary">Apply Migration</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <dialog id="exportReportDialog">
+    <form id="exportReportForm" method="dialog" class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2>Export Employer Report</h2>
+          <p class="muted">Choose the month and download a clean HTML payout report.</p>
+        </div>
+        <button type="button" class="secondary small" id="closeExportReportDialog">Close</button>
+      </div>
+      <div class="form-grid single">
+        <label>Month to export
+          <select id="exportReportMonth" required></select>
+        </label>
+      </div>
+      <div class="note-box">The export includes only the selected month’s payout data. rTMS installments are listed separately with payout ₹0 until full settlement.</div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelExportReport">Cancel</button>
+        <button type="submit" class="primary"><i class="ti ti-report-analytics"></i> Download HTML Report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="messageDialog">
+    <div class="dialog-card message-card">
+      <div class="dialog-head">
+        <div>
+          <h2>Send Message</h2>
+          <p class="muted"><span id="msgPatientName">Patient</span> · <span id="msgPatientPhone"></span></p>
+        </div>
+        <button type="button" class="secondary small" id="closeMessageDialog">Close</button>
+      </div>
+      <div id="msgTemplateList" class="template-list"></div>
+      <label>Message Preview<textarea id="msgPreview" rows="6"></textarea></label>
+      <div class="button-row">
+        <button type="button" class="secondary" id="sendEmailBtn">Email</button>
+        <button type="button" class="primary" id="sendWhatsappBtn">WhatsApp</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <div id="rtmsChartOverlay" class="chart-overlay hidden" aria-modal="true" role="dialog">
+    <div class="chart-toolbar">
+      <div>
+        <strong>rTMS Treatment Chart</strong>
+        <span id="rtmsChartPatientLabel" class="muted"></span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="secondary" id="printRtmsChartBtn">Print / PDF</button>
+        <button type="button" class="primary" id="closeRtmsChartBtn">Close</button>
+      </div>
+    </div>
+    <div id="rtmsChartSheet" class="rtms-chart-sheet"></div>
+  </div>
+
+
+
+
+  <dialog id="rtmsProgressDialog" class="wide-dialog">
+    <div class="dialog-card rtms-progress-dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2 id="rtmsProgressTitle">rTMS Progress</h2>
+          <p class="muted" id="rtmsProgressSub"></p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="secondary small" id="copyRtmsProgressBtn" onclick="copyRtmsProgressGraph()"><i class="ti ti-copy"></i> Download graph JPG</button>
+          <button type="button" class="secondary small" id="printRtmsProgressBtn" onclick="printRtmsProgressGraph()"><i class="ti ti-printer"></i> Print</button>
+          <button type="button" class="secondary small" id="closeRtmsProgressBtn" onclick="closeRtmsProgressDialog()">Close</button>
+        </div>
+      </div>
+      <div class="compact-controls progress-note-row">
+        <span><i class="ti ti-info-circle"></i> DASS-21 components are grouped in one graph; other scales are grouped in a second graph.</span>
+        <select id="rtmsProgressScaleSelect" class="hidden" onchange="renderRtmsProgressGraph()"></select>
+      </div>
+      <div id="rtmsProgressGraph" class="rtms-progress-graph"></div>
+      <div id="rtmsProgressTable" class="rtms-progress-table-wrap"></div>
+    </div>
+  </dialog>
+
+  <dialog id="ledgerDetailDialog">
+    <div class="dialog-card ledger-detail-dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="ledgerDetailTitle">Patient details</h2>
+          <p class="muted" id="ledgerDetailSub"></p>
+        </div>
+        <button type="button" class="secondary small" id="printLedgerDetailDialog"><i class="ti ti-printer"></i> Print</button>
+        <button type="button" class="secondary small" id="closeLedgerDetailDialog">Close</button>
+      </div>
+      <div id="ledgerDetailBody"></div>
+    </div>
+  </dialog>
+
+  <dialog id="heatmapDayDialog">
+    <div class="dialog-card">
+      <div class="dialog-head"><div><h2 id="heatmapDayTitle">Day Details</h2><p class="muted" id="heatmapDaySub"></p></div><button type="button" class="secondary small" id="closeHeatmapDay">Close</button></div>
+      <div id="heatmapDayList"></div>
+    </div>
+  </dialog>
+
+  <dialog id="deleteConfirmDialog" class="confirm-dialog">
+    <div class="dialog-card confirm-card">
+      <div class="dialog-head">
+        <div>
+          <h2 id="deleteConfirmTitle"><i class="ti ti-alert-triangle"></i> Confirm deletion</h2>
+          <p class="muted" id="deleteConfirmMessage">Are you sure you want to delete this item?</p>
+        </div>
+      </div>
+      <div id="deleteConfirmDetails" class="confirm-details muted"></div>
+      <div class="dialog-actions confirm-actions">
+        <button type="button" class="secondary" id="deleteConfirmCancel">Cancel</button>
+        <button type="button" class="danger-btn" id="deleteConfirmOk"><i class="ti ti-trash"></i> Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+  <div id="toast" role="status"></div>
+
+  <script src="storage.js"></script>
+  <script src="utils.js"></script>
+  <script src="rtms.js"></script>
+  <script src="counseling.js"></script>
+  <script src="history.js"></script>
+  <script src="ledger.js"></script>
+  <script src="settings.js"></script>
+  <script src="reports.js"></script>
+  <script src="google-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

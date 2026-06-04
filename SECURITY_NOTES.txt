@@ -1,0 +1,15 @@
+KARLA Billing Tracker — Security Notes
+
+This build uses a login-token model:
+- The frontend contains the Apps Script URL only.
+- The raw password is not stored in frontend code.
+- The frontend sends a SHA-256 hash of the typed password during login, not the raw password.
+- The backend verifies login inside Code.gs.
+- The backend issues a signed session token that expires after 24 hours.
+- Sync/load/save operations require a valid signed session token.
+
+Important limitations:
+- This is still a static Netlify app plus Google Apps Script backend, not hospital-grade enterprise authentication.
+- Keep the Netlify link private.
+- Use this only for your testing workflow until you are comfortable moving to a final Drive/account setup.
+- For long-term use, change the password and SESSION_SECRET in Code.gs and redeploy.

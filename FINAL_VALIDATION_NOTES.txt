@@ -1,0 +1,15 @@
+KARLA Billing V2 - Final validated build with Employer HTML Export
+
+Checks performed:
+- JavaScript syntax check passed for app.js and reports.js after export update.
+- No duplicate HTML IDs found.
+- No alert(), confirm(), or console.log() calls found in production files.
+- Header export button now opens an employer report modal rather than exporting Excel directly.
+- Employer report export lets the user choose a month and downloads a clean .html payout report.
+- Exported report includes payout summary, payout claim details, rTMS full settlements, rTMS installments with payout ₹0, and active rTMS outstanding.
+- rTMS rule preserved: no payout per installment; payout only when totalPaid >= courseFee.
+- Date display in report uses dd-Mon-yyyy; date inputs remain YYYY-MM-DD.
+
+Manual visual testing in a real browser is still recommended before entering live clinical/business data.
+
+2026-06-02 update: rTMS course length normalized to 6 sessions only. Session grids render 6 cells only, planned sessions are capped at 6, old 12-session references removed, and clinical outcome scores now use session 1 / session 3 / session 6. Legacy saved patients with 12 planned sessions are migrated down to 6 on load. Old default 12-session course fees are migrated to 6-session fees when detected.
